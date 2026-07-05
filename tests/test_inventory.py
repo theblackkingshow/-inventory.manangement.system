@@ -71,3 +71,23 @@ def test_health_endpoint_reports_ok():
 
     assert response.status_code == 200
     assert response.get_json() == {'status': 'ok'}
+
+
+def test_import_product_route_adds_enriched_item_to_inventory():
+    fake_payload = {
+        'product': {
+            'product_name': 'Imported Yogurt',
+            'brands': 'Sunny Farms',
+            'ingredients_text': 'Milk, culture',
+        }
+    }
+
+    with patch('app.fetch_product_details', return_value=fake_payload):
+        client = app.app.test_client()
+        response = client.post('/import-product', data={'barcode': '9999999999999'})
+
+    assert response.status_code == 201
+    payload = response.get_json()
+    assert payload['name'] == 'Imported Yogurt'
+    assert payload['barcode'] == '9999999999999'
+    assert payload['category'] == 'Sunny Farms'

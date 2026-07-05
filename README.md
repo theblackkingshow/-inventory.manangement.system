@@ -36,3 +36,10 @@ python app.py lookup --barcode 3017620422003
 - POST /inventory
 - PATCH /inventory/<id>
 - DELETE /inventory/<id>
+- POST /import-product
+
+## Git workflow
+- Create a feature branch for each major enhancement.
+- Commit changes with clear messages.
+- Merge the feature branch back into master after review.
+- Keep the branch history concise and delete completed feature branches.

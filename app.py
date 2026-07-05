@@ -50,6 +50,10 @@ def index():
       <body>
         <h1>Inventory Admin Portal</h1>
         <p>Use the API endpoints or CLI to manage stock.</p>
+        <form action="/import-product" method="post">
+          <label>Barcode: <input name="barcode" /></label>
+          <button type="submit">Fetch and add product</button>
+        </form>
         <ul>
           <li>GET /inventory</li>
           <li>GET /inventory/&lt;id&gt;</li>
@@ -65,6 +69,31 @@ def index():
 @app.get('/health')
 def health_check():
     return jsonify({'status': 'ok'})
+
+
+@app.post('/import-product')
+def import_product():
+    barcode = request.form.get('barcode', '').strip()
+    if not barcode:
+        return jsonify({'error': 'barcode is required'}), 400
+
+    details = fetch_product_details(barcode=barcode)
+    product = details.get('product', {})
+    name = product.get('product_name') or 'Imported Product'
+    brands = product.get('brands') or 'Unknown Brand'
+    ingredients = product.get('ingredients_text') or ''
+
+    item = {
+        'id': (max((entry['id'] for entry in INVENTORY), default=0) + 1),
+        'name': name,
+        'price': 0.0,
+        'stock': 0,
+        'barcode': barcode,
+        'category': brands,
+        'ingredients': ingredients,
+    }
+    INVENTORY.append(item)
+    return jsonify(item), 201
 
 
 @app.get('/inventory')

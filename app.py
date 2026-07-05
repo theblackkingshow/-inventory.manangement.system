@@ -62,6 +62,11 @@ def index():
     """)
 
 
+@app.get('/health')
+def health_check():
+    return jsonify({'status': 'ok'})
+
+
 @app.get('/inventory')
 def get_inventory():
     return jsonify(INVENTORY)

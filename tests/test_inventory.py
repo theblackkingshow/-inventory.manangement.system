@@ -63,3 +63,11 @@ def test_fetch_product_details_uses_api_client():
         details = app.fetch_product_details(barcode='1234567890123')
 
     assert details['product']['product_name'] == 'Test Milk'
+
+
+def test_health_endpoint_reports_ok():
+    client = app.app.test_client()
+    response = client.get('/health')
+
+    assert response.status_code == 200
+    assert response.get_json() == {'status': 'ok'}
